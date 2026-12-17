@@ -131,6 +131,18 @@ input[type=text]:focus,input[type=search]:focus,textarea:focus,select:focus{outl
 .callout h2{margin:0 0 6px;font-size:16px}.callout ol{margin:6px 0 10px;padding-left:20px}.callout li{margin:3px 0}
 .callout .ln{color:var(--muted);font-size:13px;margin:6px 0 0}
 .chip.warn{border-color:var(--orange)!important;color:#ffd7b3!important;background:rgba(232,116,31,.18)!important}
+html,body{max-width:100%;overflow-x:hidden}
+@media(max-width:720px){
+.top{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+.brand{font-size:17px;letter-spacing:.04em;white-space:nowrap;gap:8px}
+.brand img{width:28px;height:28px}
+nav{margin-left:0;order:3;width:100%}
+nav button{padding:8px 14px;flex:1}
+#teamBtn{margin-left:auto!important;white-space:nowrap}
+.top .chip{white-space:normal;font-size:11px;line-height:1.25;max-width:100%}
+main{padding:14px 12px}
+.btn{min-height:44px}
+}
 </style>
 <header class="top">
   <div class="brand"><img id="logoImg" alt="" width="32" height="32"><span>Chalk Talk</span></div>
