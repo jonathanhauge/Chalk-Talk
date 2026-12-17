@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk Talk</title>
+<meta name="claude:search" content="Chalk Talk, a basketball play designer for coaches. Drag players on a half court to draw cuts, dribbles, passes and screens, save plays to a library, group them into playbooks, and watch any play animate. Navy and white with an orange accent.">
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1c1b19;--muted:#6b6862;--line:#dcd9d2;--accent:#d9480f;--accent-ink:#fff;--soft:#fdeee6}
+@media(prefers-color-scheme:dark){:root{--bg:#161513;--panel:#201f1c;--ink:#f1efea;--muted:#a29e96;--line:#34322d;--accent:#ff7a3d;--accent-ink:#1a1008;--soft:#33231a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;font-size:17px}
+.brand i{width:20px;height:20px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+nav{display:flex;gap:4px;margin-left:8px}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--soft);color:var(--accent)}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 14px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.btn:hover{border-color:var(--muted)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:4px 9px;min-height:30px;font-size:13px}.btn.danger{color:#c92a2a}.btn[disabled]{opacity:.45;cursor:default}
+input[type=text],input[type=search],textarea,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:70px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar input[type=search]{max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tg{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:3px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.tg.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{border:0;padding:0;background:#fbf8f1;cursor:pointer;display:block;width:100%}.thumb svg{display:block;width:100%;height:auto}
+.meta{padding:10px 12px 4px}.meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta span{color:var(--muted);font-size:13px}
+.row{display:flex;gap:6px;padding:8px 12px 12px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--muted)}
+.empty .btn{margin:6px 4px 0}
+</style>
+<style>
+.ed .edtop{display:flex;gap:10px;align-items:center;margin-bottom:12px}.ed .title{font-size:18px;font-weight:700;max-width:420px}
+.edmain{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media(max-width:880px){.edmain{grid-template-columns:1fr}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tools .btn.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:0 0 8px;min-height:20px}
+.courtWrap{background:#fbf8f1;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:640px}
+.courtWrap svg{display:block;width:100%;height:auto}
+.anim{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;max-width:640px}
+.anim input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}.anim select{width:auto}.anim label{font-size:13px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.side h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.chk{display:flex;gap:7px;align-items:center;font-size:14px}
+ol.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.act{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 8px;cursor:pointer}
+.act.sel{border-color:var(--accent);background:var(--soft)}.act .sn{font-weight:800;color:var(--accent);min-width:24px}
+.act .ctl{display:flex;gap:3px}.act .ctl button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px}
+.act .sy{grid-column:1/-1;font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.small{font-size:13px;color:var(--muted)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.bk{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.li{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}.li .th{background:#fbf8f1;border-radius:6px;overflow:hidden}.li .th svg{display:block;width:100%;height:auto}
+.li .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis}.li .ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+</style>
+
+<style>
+.brand img{background:#fff;border-radius:6px;padding:2px;object-fit:contain;border:1px solid var(--line)}
+.courtWrap{background:#14305f;max-width:640px}.courtWrap.full{max-width:940px}
+.thumb{background:#14305f;aspect-ratio:548/518;display:grid;place-items:center}.thumb svg{max-height:100%}
+.ed .edtop{flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--panel);color:var(--muted);font:inherit;font-weight:600;padding:7px 8px;cursor:pointer}
+.seg button.on{background:var(--soft);color:var(--accent)}
+.row .small{align-self:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:760px;width:100%;padding:18px 20px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 260px;gap:18px}
+.dlg h2{margin:0 0 10px;font-size:18px;grid-column:1/-1}
+.dlg label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.dlg .cr{display:flex;align-items:center;gap:10px;margin:8px 0}.dlg .cr input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.dlg .pv{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}.dlg .pv svg{width:100%;height:auto;display:block}
+.dlg .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .lg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dlg .lg img{width:44px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
+@media(max-width:640px){.dlg{grid-template-columns:1fr}}
+</style>
+<style>
+/* Chalk Talk look: navy, white, light blue, orange accent */
+:root{--navy:#0b2a5b;--navy2:#123a7a;--blue:#3f72b8;--orange:#e8741f;--bg:#f3f6fb;--panel:#fff;--ink:#0d1b36;--muted:#5b6b88;--line:#dbe3f0;--accent:#0b2a5b;--accent-ink:#fff;--soft:#e6eefa;--sh:0 1px 2px rgba(11,42,91,.1),0 2px 8px rgba(11,42,91,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1220;--panel:#12203a;--ink:#eef2fb;--muted:#9fb0cf;--line:#22365a;--accent:#7aa5ea;--accent-ink:#07142e;--soft:#1a2d52}}
+body{background:var(--bg)}
+.top{background:var(--navy);border-bottom:3px solid var(--orange);padding:10px 20px;gap:16px;box-shadow:0 2px 12px rgba(11,42,91,.25)}
+.brand{color:#fff;font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:900;font-size:21px;letter-spacing:.06em;text-transform:uppercase;gap:10px}
+.brand img{background:#fff;border-radius:9px;padding:2px;object-fit:contain}
+nav button{color:rgba(255,255,255,.72);border-radius:999px;padding:8px 16px}
+nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav button.on{background:#fff;color:var(--navy)}
+.top .chip{border-color:rgba(255,255,255,.28);color:#cfe0ff;background:rgba(255,255,255,.06)}
+.top #teamBtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);box-shadow:none}
+.top #teamBtn:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.btn{border-radius:999px;padding:9px 16px;min-height:42px;box-shadow:var(--sh);transition:transform .08s,box-shadow .15s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(11,42,91,.16)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(11,42,91,.28)}
+.btn.pri:hover{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.sm{min-height:36px;padding:5px 13px}
+.btn.danger{color:#c0392b}
+#playBtn{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 3px 12px rgba(232,116,31,.4);font-size:15px;padding:10px 22px}
+#playBtn:hover{background:#cf6513;border-color:#cf6513}
+.btn.tl{min-height:46px;padding:6px 15px 6px 12px;gap:8px}
+.btn.tl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools .btn.on,.tools .btn.tl.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(11,42,91,.3),inset 0 -3px 0 var(--orange)}
+.tools .btn.tl.on svg{stroke:#fff}
+.tools{gap:8px}
+h1{font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:900;font-size:26px;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+@media(prefers-color-scheme:dark){h1{color:#fff}.tools .btn.on,.tools .btn.tl.on{background:#2a4a85;border-color:#2a4a85}}
+.card{border-radius:16px;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(11,42,91,.16)}
+.courtWrap,.side,.dlg,.empty{border-radius:16px}
+.tg{border-radius:999px}.tg.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg{border-radius:999px}.seg button.on{background:var(--navy);color:#fff}
+.act.sel{border-color:var(--blue);background:var(--soft)}.act .sn{color:var(--blue)}
+.anim input[type=range],input[type=range]{accent-color:var(--orange)}
+input[type=text]:focus,input[type=search]:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.dlg .btn.pri{background:var(--navy);color:#fff}
+.callout{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;padding:14px 18px;margin:0 0 16px;box-shadow:var(--sh);max-width:860px}
+.callout h2{margin:0 0 6px;font-size:16px}.callout ol{margin:6px 0 10px;padding-left:20px}.callout li{margin:3px 0}
+.callout .ln{color:var(--muted);font-size:13px;margin:6px 0 0}
+.chip.warn{border-color:var(--orange)!important;color:#ffd7b3!important;background:rgba(232,116,31,.18)!important}
+</style>
+<header class="top">
+  <div class="brand"><img id="logoImg" alt="" width="32" height="32"><span>Chalk Talk</span></div>
+  <nav><button data-view="plays" class="on">Plays</button><button data-view="books">Playbooks</button></nav>
+  <button class="btn sm" id="teamBtn" style="margin-left:auto">Team settings</button><span class="chip" id="status" style="margin-left:0">Loading…</span>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const LOGO='data:image/png;base64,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';
+const R=15, BASKET={x:250,y:52.5}, VB='-24 -24 548 518', STEP_S=1.1;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const r1=v=>Math.round(v*10)/10;
+
+/* ---------- state ---------- */
+const S={plays:{},books:{}};
+const ui={view:'plays',curId:null,bookId:null,q:'',tag:'',tool:'select',sel:null,mode:'edit',t:0,playing:false,speed:1,loop:false,per:4,bq:''};
+let cur=null, undoStack=[], drag=null, raf=0, lastTs=0, toastT=0;
+
+/* ---------- formations ---------- */
+const FORM={
+  program:{label:'Program spots (1 and 4 top, 2 and 3 corners, 5 big)',o:{1:[150,290],4:[350,290],2:[52,40],3:[448,40],5:[250,120]}},
+  five_out:{label:'5 Out',o:{1:[250,320],2:[85,225],3:[415,225],4:[55,45],5:[445,45]}},
+  horns:{label:'Horns',o:{1:[250,320],2:[60,60],3:[440,60],4:[190,190],5:[310,190]}},
+  box:{label:'Box',o:{1:[250,310],2:[190,165],3:[310,165],4:[190,35],5:[310,35]}}
+};
+function offFrom(key){const o={};for(const n in FORM[key].o){o[n]={x:FORM[key].o[n][0],y:FORM[key].o[n][1]}}return o}
+function defFrom(off){const d={};for(const n in off){const o=off[n],b=o.y>470?{x:250,y:887.5}:BASKET;d[n]={x:r1(o.x+(b.x-o.x)*.25),y:r1(o.y+(b.y-o.y)*.25)}}return d}
+function newPlay(form='program',name='Untitled play',court='half'){
+  const off=offFrom(form);
+  return {id:uid(),name,court,tags:[],notes:'',formation:form,off,def:defFrom(off),showDef:false,ball:1,actions:[],created:Date.now(),updated:Date.now()};
+}
+const STARTERS=[{"name":"Chin (Trent)","court":"half","tags":["chin","imported"],"notes":"Imported from PDF. 5 phases. 5 screens for 2, then rolls after screening for 3. Ends in a 4-out look with 5 at the top of the key.","formation":"program","off":{"4":{"x":41.8,"y":192.5},"3":{"x":456.7,"y":192.5},"5":{"x":256.7,"y":277.6},"2":{"x":111.9,"y":386.6},"1":{"x":385.1,"y":386.6}},"def":{"4":{"x":93.8,"y":157.5},"3":{"x":405.0,"y":157.5},"5":{"x":255.0,"y":221.3},"2":{"x":146.4,"y":303.1},"1":{"x":351.3,"y":303.1}},"showDef":false,"ball":1,"actions":[{"p":5,"t":"screen","x":211.9,"y":317.9,"m":null,"sync":false},{"p":2,"t":"cut","x":316.4,"y":94.0,"m":{"x":268.7,"y":268.7},"sync":true},{"p":1,"t":"pass","to":3,"sync":true},{"p":5,"t":"screen","x":306.0,"y":320.9,"m":null,"sync":false},{"p":1,"t":"cut","x":132.8,"y":314.9,"m":{"x":280.6,"y":335.8},"sync":true},{"p":5,"t":"screen","x":388.1,"y":210.4,"m":null,"sync":false},{"p":3,"t":"dribble","x":320.9,"y":225.4,"m":null,"sync":true},{"p":2,"t":"cut","x":458.2,"y":168.7,"m":{"x":391.0,"y":116.4},"sync":true},{"p":5,"t":"cut","x":279.1,"y":95.5,"m":null,"sync":true},{"p":5,"t":"cut","x":249.3,"y":249.3,"m":null,"sync":false},{"p":3,"t":"dribble","x":365.7,"y":314.9,"m":null,"sync":true}]},{"name":"Chin (Yousef)","court":"half","tags":["chin","imported"],"notes":"Imported from PDF. 7 phases. 1 passes to 2, who skips to 4. 5 screens for 1. Later 2 dribbles into a swing to 3 on the left.","formation":"program","off":{"3":{"x":35.8,"y":201.5},"5":{"x":249.3,"y":201.5},"4":{"x":449.3,"y":201.5},"1":{"x":149.3,"y":377.6},"2":{"x":382.1,"y":377.6}},"def":{"3":{"x":89.3,"y":164.2},"5":{"x":249.5,"y":164.2},"4":{"x":399.5,"y":164.2},"1":{"x":174.5,"y":296.3},"2":{"x":349.1,"y":296.3}},"showDef":false,"ball":1,"actions":[{"p":1,"t":"pass","to":2,"sync":false},{"p":5,"t":"screen","x":226.9,"y":241.8,"m":null,"sync":true},{"p":1,"t":"cut","x":332.8,"y":95.5,"m":{"x":226.9,"y":249.3},"sync":true},{"p":2,"t":"pass","to":4,"sync":false},{"p":5,"t":"screen","x":301.5,"y":203.0,"m":null,"sync":false},{"p":2,"t":"cut","x":314.9,"y":95.5,"m":null,"sync":true},{"p":2,"t":"cut","x":314.9,"y":291.0,"m":null,"sync":false},{"p":4,"t":"pass","to":2,"sync":false},{"p":1,"t":"cut","x":464.2,"y":98.5,"m":null,"sync":true},{"p":2,"t":"dribble","x":206.0,"y":129.9,"m":null,"sync":false},{"p":4,"t":"cut","x":355.2,"y":294.0,"m":null,"sync":true},{"p":2,"t":"pass","to":3,"sync":false},{"p":1,"t":"cut","x":456.7,"y":203.0,"m":null,"sync":true},{"p":3,"t":"dribble","x":176.1,"y":294.0,"m":null,"sync":false},{"p":2,"t":"cut","x":62.7,"y":201.5,"m":null,"sync":true}]},{"name":"High Continuity","court":"half","tags":["continuity","imported"],"notes":"Imported from PDF. 6 phases. Screens on the wings turn into a continuity. In the last phase 1 can look for 5 at the top.","formation":"program","off":{"4":{"x":32.8,"y":164.2},"3":{"x":465.7,"y":164.2},"2":{"x":185.1,"y":232.8},"5":{"x":313.4,"y":232.8},"1":{"x":249.3,"y":338.8}},"def":{"4":{"x":87.1,"y":136.3},"3":{"x":411.8,"y":136.3},"2":{"x":201.3,"y":187.7},"5":{"x":297.5,"y":187.7},"1":{"x":249.5,"y":267.2}},"showDef":false,"ball":1,"actions":[{"p":4,"t":"screen","x":171.6,"y":207.5,"m":null,"sync":false},{"p":3,"t":"screen","x":325.4,"y":207.5,"m":null,"sync":true},{"p":2,"t":"cut","x":32.8,"y":207.5,"m":{"x":107.5,"y":238.8},"sync":true},{"p":5,"t":"cut","x":465.7,"y":220.9,"m":{"x":383.6,"y":246.3},"sync":true},{"p":1,"t":"pass","to":5,"sync":true},{"p":1,"t":"screen","x":64.2,"y":210.4,"m":null,"sync":false},{"p":2,"t":"cut","x":271.6,"y":338.8,"m":{"x":146.3,"y":328.4},"sync":true},{"p":4,"t":"cut","x":310.4,"y":79.1,"m":{"x":265.7,"y":209.0},"sync":true},{"p":3,"t":"screen","x":191.0,"y":209.0,"m":null,"sync":true},{"p":5,"t":"pass","to":2,"sync":false},{"p":2,"t":"pass","to":1,"sync":true},{"p":4,"t":"cut","x":309.0,"y":209.0,"m":null,"sync":true},{"p":4,"t":"cut","x":183.6,"y":85.1,"m":{"x":247.8,"y":206.0},"sync":false},{"p":3,"t":"screen","x":286.6,"y":209.0,"m":null,"sync":true},{"p":5,"t":"cut","x":249.3,"y":368.7,"m":{"x":385.1,"y":332.8},"sync":true},{"p":2,"t":"screen","x":447.8,"y":209.0,"m":null,"sync":true},{"p":4,"t":"cut","x":183.6,"y":209.0,"m":null,"sync":false}]},{"name":"Cutters","court":"half","tags":["cutters","continuity","imported"],"notes":"Imported from PDF. 8 phases. Cutters curl off screens and the ball swings around the top. The same action repeats to the other side.","formation":"program","off":{"4":{"x":171.6,"y":88.1},"2":{"x":53.7,"y":241.8},"5":{"x":249.3,"y":241.8},"3":{"x":450.7,"y":241.8},"1":{"x":249.3,"y":404.5}},"def":{"4":{"x":191.2,"y":79.2},"2":{"x":102.8,"y":194.5},"5":{"x":249.5,"y":194.5},"3":{"x":400.5,"y":194.5},"1":{"x":249.5,"y":316.5}},"showDef":false,"ball":1,"actions":[{"p":4,"t":"screen","x":103.0,"y":186.6,"m":null,"sync":false},{"p":2,"t":"cut","x":328.4,"y":80.6,"m":{"x":152.2,"y":89.6},"sync":true},{"p":1,"t":"pass","to":3,"sync":true},{"p":5,"t":"screen","x":147.8,"y":209.0,"m":null,"sync":false},{"p":1,"t":"cut","x":40.3,"y":209.0,"m":null,"sync":true},{"p":4,"t":"cut","x":249.3,"y":313.4,"m":{"x":146.3,"y":288.1},"sync":true},{"p":3,"t":"pass","to":4,"sync":true},{"p":2,"t":"screen","x":404.5,"y":207.5,"m":null,"sync":false},{"p":3,"t":"cut","x":179.1,"y":80.6,"m":{"x":413.4,"y":116.4},"sync":true},{"p":5,"t":"cut","x":249.3,"y":262.7,"m":null,"sync":true},{"p":4,"t":"pass","to":1,"sync":true},{"p":5,"t":"screen","x":341.8,"y":222.4,"m":null,"sync":false},{"p":4,"t":"cut","x":450.7,"y":222.4,"m":null,"sync":true},{"p":2,"t":"cut","x":249.3,"y":341.8,"m":{"x":388.1,"y":295.5},"sync":true},{"p":1,"t":"pass","to":2,"sync":true},{"p":3,"t":"screen","x":74.6,"y":179.1,"m":null,"sync":false},{"p":1,"t":"cut","x":323.9,"y":74.6,"m":{"x":129.9,"y":101.5},"sync":true},{"p":5,"t":"cut","x":249.3,"y":265.7,"m":null,"sync":true},{"p":2,"t":"pass","to":4,"sync":true},{"p":5,"t":"screen","x":168.7,"y":222.4,"m":null,"sync":false},{"p":2,"t":"cut","x":47.8,"y":222.4,"m":null,"sync":true},{"p":3,"t":"cut","x":238.8,"y":362.7,"m":{"x":141.8,"y":288.1},"sync":true},{"p":5,"t":"cut","x":249.3,"y":264.2,"m":null,"sync":false},{"p":4,"t":"pass","to":3,"sync":true}]}];
+function starters(){const have=new Set(Object.values(S.plays).map(p=>p.name));return STARTERS.filter(s=>!have.has(s.name)).map(s=>{const p=clone(s);p.id=uid();p.created=p.updated=Date.now();p.actions.forEach(a=>a.id=uid());return p})}
+function samples(){
+  const a=newPlay('horns','Horns pick and roll');a.tags=['sample','half court'];a.notes='1 uses the screen from 4. 4 rolls to the rim and 1 hits him.';
+  a.actions=[
+   {id:uid(),p:1,t:'dribble',x:175,y:255,m:null,sync:false},
+   {id:uid(),p:4,t:'screen',x:198,y:262,m:null,sync:true},
+   {id:uid(),p:4,t:'cut',x:245,y:105,m:null,sync:false},
+   {id:uid(),p:5,t:'cut',x:330,y:250,m:null,sync:true},
+   {id:uid(),p:1,t:'pass',to:4,sync:false}];
+  const b=newPlay('five_out','Drive and kick');b.tags=['sample','dribble drive'];b.notes='1 drives, kicks to 3, and 3 attacks the closeout.';
+  b.actions=[
+   {id:uid(),p:1,t:'dribble',x:232,y:185,m:{x:215,y:255},sync:false},
+   {id:uid(),p:1,t:'pass',to:3,sync:false},
+   {id:uid(),p:3,t:'dribble',x:340,y:140,m:null,sync:false}];
+  return [a,b];
+}
+
+/* ---------- timeline + geometry ---------- */
+function timeline(p){
+  const pos={};for(const n in p.off)pos[n]={x:p.off[n].x,y:p.off[n].y};
+  const start=clone(pos);let ball=p.ball;const steps=[];let g=null;
+  p.actions.forEach((a,i)=>{if(!g||!a.sync||i===0){g={raw:[]};steps.push(g)}g.raw.push(a)});
+  const cnt={},seen={};
+  p.actions.forEach(a=>{if(a.t!=='pass')cnt[a.p]=(cnt[a.p]||0)+1});
+  steps.forEach(st=>{
+    st.acts=st.raw.map(a=>{
+      const from={...pos[a.p]};const to=a.t==='pass'?{...(pos[a.to]||from)}:{x:a.x,y:a.y};
+      let first=false,last=false;
+      if(a.t!=='pass'){seen[a.p]=(seen[a.p]||0)+1;first=seen[a.p]===1;last=seen[a.p]===cnt[a.p]}
+      return {a,from,to,m:a.m||null,first,last};
+    });
+    st.acts.forEach(o=>{if(o.a.t==='pass')ball=o.a.to;else pos[o.a.p]={...o.to}});
+    delete st.raw;
+  });
+  return {start,steps,final:pos,ball0:p.ball,ballEnd:ball};
+}
+function ptOn(a,m,b,t){
+  if(!m)return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+  const c={x:2*m.x-(a.x+b.x)/2,y:2*m.y-(a.y+b.y)/2},u=1-t;
+  return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};
+}
+function sample(a,m,b,n=40){const o=[];for(let i=0;i<=n;i++)o.push(ptOn(a,m,b,i/n));return o}
+function cum(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+dist(p[i],p[i-1]));return c}
+function atLen(p,c,s){const L=c[c.length-1];if(s<=0)return p[0];if(s>=L)return p[p.length-1];let i=1;while(c[i]<s)i++;const k=(s-c[i-1])/((c[i]-c[i-1])||1);return{x:p[i-1].x+(p[i].x-p[i-1].x)*k,y:p[i-1].y+(p[i].y-p[i-1].y)*k}}
+function trim(p,s,e){const c=cum(p),L=c[c.length-1];if(L<s+e+10)return p;const out=[atLen(p,c,s)];for(let i=0;i<p.length;i++)if(c[i]>s&&c[i]<L-e)out.push(p[i]);out.push(atLen(p,c,L-e));return out}
+function zig(p){
+  const c=cum(p),L=c[c.length-1],out=[];const step=3;
+  for(let s=0;s<=L;s+=step){const q=atLen(p,c,s),q2=atLen(p,c,Math.min(L,s+1)),q1=atLen(p,c,Math.max(0,s-1));
+    let dx=q2.x-q1.x,dy=q2.y-q1.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+    const taper=Math.min(1,(L-s)/14,s/10);const w=Math.sin(s/14*2*Math.PI)*5*Math.max(taper,0);
+    out.push({x:q.x-dy*w,y:q.y+dx*w})}
+  out.push(p[p.length-1]);return out;
+}
+const pathD=p=>p.map((q,i)=>(i?'L':'M')+r1(q.x)+' '+r1(q.y)).join(' ');
+function arrow(p){
+  const c=cum(p),L=c[c.length-1],e=p[p.length-1],b=atLen(p,c,Math.max(0,L-9));
+  let dx=e.x-b.x,dy=e.y-b.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  const bx=e.x-dx*11,by=e.y-dy*11;
+  return`${r1(e.x)},${r1(e.y)} ${r1(bx-dy*5.5)},${r1(by+dx*5.5)} ${r1(bx+dy*5.5)},${r1(by-dx*5.5)}`;
+}
+function bar(p){
+  const c=cum(p),L=c[c.length-1],e=p[p.length-1],b=atLen(p,c,Math.max(0,L-8));
+  let dx=e.x-b.x,dy=e.y-b.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  return`M${r1(e.x-dy*13)} ${r1(e.y+dx*13)} L${r1(e.x+dy*13)} ${r1(e.y-dx*13)}`;
+}
+const ease=f=>f*f*(3-2*f);
+
+/* ---------- SVG drawing ---------- */
+const INK='#1b1b1b',OR='#d9480f';
+const DEF_TEAM={name:'FIREBIRDS',main:'#14305f',player:'#1f4e8c',text:'#ffffff',logo:null};
+let TEAM={...DEF_TEAM},NAVY=TEAM.player;
+function applyTeam(){NAVY=TEAM.player;for(const k in baseCache)delete baseCache[k];const L=TEAM.logo||LOGO;const li=document.getElementById('logoImg');if(li)li.src=L}
+function ballSVG(x,y){return`<g><circle cx="${r1(x)}" cy="${r1(y)}" r="8" fill="#e8741f" stroke="#5a2a07" stroke-width="1.5"/><path d="M${r1(x-8)} ${r1(y)}H${r1(x+8)}M${r1(x)} ${r1(y-8)}V${r1(y+8)}" stroke="#5a2a07" stroke-width="1"/></g>`}
+function playerSVG(n,x,y,ghost){
+  const t=rt(x,y);
+  if(ghost)return`<g opacity=".55"><circle cx="${r1(x)}" cy="${r1(y)}" r="${R}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-dasharray="3 3"/><text x="${r1(x)}" y="${r1(y)}" dy=".35em" text-anchor="middle" font-size="13" font-weight="700" fill="${NAVY}" font-family="system-ui,sans-serif"${t}>${n}</text></g>`;
+  return`<g><circle cx="${r1(x)}" cy="${r1(y)}" r="${R}" fill="${NAVY}" stroke="#fff" stroke-width="2"/><text x="${r1(x)}" y="${r1(y)}" dy=".35em" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="system-ui,sans-serif"${t}>${n}</text></g>`;
+}
+let ROT=false;
+const rt=(x,y)=>ROT?` transform="rotate(90 ${r1(x)} ${r1(y)})"`:'';
+const isFull=p=>p&&p.court==='full';
+const HGT=p=>isFull(p)?940:470;
+const courtDims=p=>isFull(p)?{w:988,h:548}:{w:548,h:518};
+const baseCache={};
+function courtBase(full){
+  if(baseCache[full])return baseCache[full];
+  const GOLD=TEAM.text,BAND=TEAM.main,LN=TEAM.main,H=full?940:470,L=`stroke="${LN}" stroke-width="2.2"`;
+  const nm=esc((TEAM.name||'').toUpperCase().slice(0,28)),nl=nm.length,ls=nl>9?Math.max(1,9-(nl-9)*.7):9,est=nl*(17*.62+ls);
+  const end=`<path d="M52.5 0V52.5A197.5 197.5 0 0 0 447.5 52.5V0Z" fill="#b98c3f" fill-opacity=".15"/>
+<rect x="170" y="0" width="160" height="190" fill="#b98c3f" fill-opacity=".17" ${L}/>
+<path d="M190 190A60 60 0 0 0 310 190" fill="none" ${L}/><path d="M190 190A60 60 0 0 1 310 190" fill="none" ${L} stroke-dasharray="6 6"/>
+<path d="M210 52.5A40 40 0 0 0 290 52.5" fill="none" ${L}/><path d="M52.5 0V52.5A197.5 197.5 0 0 0 447.5 52.5V0" fill="none" ${L}/>
+<path d="M170 60H158M170 100H158M170 140H158M330 60H342M330 100H342M330 140H342" ${L}/>
+<line x1="220" y1="40" x2="280" y2="40" stroke="#2b2b2b" stroke-width="3.5"/><line x1="250" y1="40" x2="250" y2="45" stroke="#2b2b2b" stroke-width="2"/>
+<circle cx="250" cy="52.5" r="7.5" fill="none" stroke="#d9480f" stroke-width="2.6"/>`;
+  const tx=`font-family="Impact,'Arial Black',system-ui,sans-serif" font-size="17" font-weight="900" letter-spacing="${r1(ls)}" fill="${GOLD}" text-anchor="middle"${est>440?' textLength="440" lengthAdjust="spacingAndGlyphs"':''}`;
+  let s=`<defs><pattern id="wd" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#f8f0de"/><path d="M.5 0V16" stroke="#eadfc4" stroke-width="1"/></pattern><clipPath id="clf"><rect x="0" y="0" width="500" height="${H}"/></clipPath></defs>`;
+  s+=`<rect x="-24" y="-24" width="548" height="${H+48}" fill="${BAND}"/><rect x="0" y="0" width="500" height="${H}" fill="url(#wd)"/>`;
+  s+=`<g clip-path="url(#clf)"> ${TEAM.logo===''?'':`<image href="${TEAM.logo||LOGO}" x="160" y="380" width="180" height="180" opacity=".92" transform="rotate(90 250 470)"/>`}</g>`;
+  s+=full?`<g>${end}</g><g transform="translate(0 ${H}) scale(1 -1)">${end}</g><circle cx="250" cy="470" r="60" fill="none" ${L}/>`:end+`<path d="M190 470A60 60 0 0 1 310 470" fill="none" ${L}/>`;
+  s+=`<line x1="0" y1="470" x2="500" y2="470" ${L}/><rect x="0" y="0" width="500" height="${H}" fill="none" stroke="${LN}" stroke-width="3"/>`;
+  s+=full?`<text x="-12" y="470" dy=".35em" ${tx} transform="rotate(90 -12 470)">${nm}</text><text x="512" y="470" dy=".35em" ${tx} transform="rotate(90 512 470)">${nm}</text>`
+         :`<text x="250" y="-12" dy=".35em" ${tx}>${nm}</text>`;
+  return baseCache[full]=s;
+}
+function courtSVG(p,o={}){
+  const full=isFull(p);ROT=full;const only=o.only||'all';
+  const tl=timeline(p),multi=tl.steps.length>1;let h='';
+  if(only!=='dyn'){
+    if(p.showDef)for(const n in p.def){const d=p.def[n],k=9;h+=`<g stroke="#7a766e" stroke-width="3" stroke-linecap="round"><path d="M${r1(d.x-k)} ${r1(d.y-k)}L${r1(d.x+k)} ${r1(d.y+k)}M${r1(d.x+k)} ${r1(d.y-k)}L${r1(d.x-k)} ${r1(d.y+k)}"/></g><text x="${r1(d.x)}" y="${r1(d.y+22)}" text-anchor="middle" font-size="11" fill="#7a766e" font-family="system-ui,sans-serif"${rt(d.x,d.y+22)}>${n}</text>`}
+    const faint=o.faint?.3:1;
+    tl.steps.forEach((st,si)=>st.acts.forEach(ac=>{
+      const a=ac.a,sel=o.sel===a.id;let raw=sample(ac.from,ac.m,ac.to,40);
+      let pts=trim(raw,a.t==='pass'||ac.first?R+1:0,(a.t==='pass'||ac.last)?R+1:0);
+      const col=sel?OR:INK,w=sel?3.6:2.6;
+      h+=`<g opacity="${faint}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">`;
+      if(a.t==='dribble'){const z=zig(pts);h+=`<path d="${pathD(z)}"/><polygon points="${arrow(pts)}" fill="${col}" stroke="${col}" stroke-width="1"/>`}
+      else if(a.t==='pass'){h+=`<path d="${pathD(pts)}" stroke-dasharray="8 6"/><polygon points="${arrow(pts)}" fill="${col}" stroke="${col}" stroke-width="1"/>`}
+      else if(a.t==='screen'){h+=`<path d="${pathD(pts)}"/><path d="${bar(pts)}" stroke-width="${sel?5:4.5}"/>`}
+      else{h+=`<path d="${pathD(pts)}"/><polygon points="${arrow(pts)}" fill="${col}" stroke="${col}" stroke-width="1"/>`}
+      h+='</g>';
+      if(o.badges&&multi&&!o.faint){const c=cum(raw),q=atLen(raw,c,c[c.length-1]*.42);
+        h+=`<g><circle cx="${r1(q.x)}" cy="${r1(q.y)}" r="8.5" fill="#fff" stroke="${col}" stroke-width="1.6"/><text x="${r1(q.x)}" y="${r1(q.y)}" dy=".35em" text-anchor="middle" font-size="10.5" font-weight="800" fill="${col}" font-family="system-ui,sans-serif"${rt(q.x,q.y)}>${si+1}</text></g>`}
+    }));
+  }
+  if(only!=='base'){
+    if(o.anim){
+      for(const n in o.anim.pos)h+=playerSVG(n,o.anim.pos[n].x,o.anim.pos[n].y);
+      h+=ballSVG(o.anim.ball.x,o.anim.ball.y);
+    }else{
+      for(const n in tl.final){const s=tl.start[n],f=tl.final[n];if(dist(s,f)>2)h+=playerSVG(n,f.x,f.y,true)}
+      for(const n in tl.start)h+=playerSVG(n,tl.start[n].x,tl.start[n].y);
+      const b=tl.start[p.ball];if(b)h+=ballSVG(b.x+13,b.y-13);
+    }
+  }
+  if(o.handles&&o.sel&&only==='all'){
+    const ac=tl.steps.flatMap(s=>s.acts).find(x=>x.a.id===o.sel);
+    if(ac){h+=`<circle cx="${r1(ac.to.x)}" cy="${r1(ac.to.y)}" r="8" fill="#fff" stroke="${OR}" stroke-width="3"/>`;
+      if(ac.a.t!=='pass'){const m=ptOn(ac.from,ac.m,ac.to,.5);h+=`<circle cx="${r1(m.x)}" cy="${r1(m.y)}" r="6.5" fill="${OR}" stroke="#fff" stroke-width="2"/>`}}
+  }
+  if(o.extra&&only==='all')h+=o.extra;
+  const content=(only==='dyn'?'':courtBase(full))+h;
+  const d=courtDims(p),vb=full?'-24 -24 988 548':'-24 -24 548 518';
+  const sty=o.export?' style="width:100%;height:auto;display:block"':'';
+  const sz=o.size?` width="${o.size.w}" height="${o.size.h}"`:'';
+  const body=full?`<g transform="matrix(0 -1 1 0 0 500)">${content}</g>`:content;
+  return`<svg id="${o.id||'courtsvg'}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"${sz}${sty}>${body}</svg>`;
+}
+function stateAt(p,tl,t){
+  const pos=clone(tl.start);let holder=p.ball;const N=tl.steps.length;
+  const ti=clamp(t,0,N);let si=Math.floor(ti),f=ti-si;if(si>=N){si=N-1;f=1}
+  for(let i=0;i<si;i++)tl.steps[i].acts.forEach(o=>{if(o.a.t==='pass')holder=o.a.to;else pos[o.a.p]={...o.to}});
+  let flight=null;
+  if(N>0){
+    const ef=ease(f),st=tl.steps[si];
+    st.acts.forEach(o=>{if(o.a.t!=='pass')pos[o.a.p]=ptOn(o.from,o.m,o.to,ef)});
+    st.acts.forEach(o=>{if(o.a.t==='pass'){const rc=pos[o.a.to]||o.to;if(f>=1)holder=o.a.to;else flight={x:o.from.x+(rc.x-o.from.x)*ef,y:o.from.y+(rc.y-o.from.y)*ef}}});
+  }
+  const hp=pos[holder]||{x:250,y:250};
+  return{pos,ball:flight||{x:hp.x+13,y:hp.y-13}};
+}
+function describe(a){const v={cut:'cuts',dribble:'dribbles',screen:'screens',pass:'passes to '+a.to};return a.p+' '+v[a.t]}
+function stepText(p){const tl=timeline(p);return tl.steps.map(s=>s.acts.map(o=>describe(o.a)).join(', '))}
+
+/* ---------- persistence ---------- */
+const col={};let dbReady=false,dbFailed=false;const dirty=new Set(),timers={},chains={};const firstSeen={plays:false,books:false},seenN={plays:-1,books:-1};
+function teamCache(){try{localStorage.setItem('pd_team_v1',JSON.stringify(TEAM))}catch(e){}}
+function loadTeam(){try{const d=JSON.parse(localStorage.getItem('pd_team_v1')||'null');if(d)TEAM={...DEF_TEAM,...d}}catch(e){}applyTeam()}
+function saveTeam(){teamCache();applyTeam();try{col.settings&&col.settings.doc('team').set(clone(TEAM))}catch(e){}}
+function cacheLocal(){try{localStorage.setItem('pd_solo_v1',JSON.stringify({plays:S.plays,books:S.books}));localStorage.setItem('pd_changed','1')}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem('pd_solo_v1')||'null');if(d){S.plays=d.plays||{};S.books=d.books||{}}}catch(e){}}
+function updateStatus(){const el=$('#status');let ch=false;try{ch=localStorage.getItem('pd_changed')==='1'}catch(e){}
+  const warn=!dirty.size&&!dbReady&&dbFailed&&ch&&Object.keys(S.plays).length>0;
+  el.textContent=dirty.size?'Saving…':dbReady?'Saved to your account':dbFailed?(warn?'On this device only: back up before you close':'Saved on this device only'):'Loading…';
+  el.classList.toggle('warn',warn)}
+function bkNote(){const el=$('#bkNote');if(!el)return;let t=0,ch=false;try{t=+localStorage.getItem('pd_lastbackup')||0;ch=localStorage.getItem('pd_changed')==='1'}catch(e){}
+  el.textContent=(t?'Last backup: '+new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(ch?'. You have changed plays since then.':'. Nothing new since.'):'You have not made a backup yet.')+(dbReady?' Your plays are also saved to your Claude account.':'')}
+function queue(kind,id){const k=kind+':'+id;dirty.add(k);updateStatus();clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(kind,id),500)}
+function flush(kind,id){
+  const k=kind+':'+id;
+  if(!col[kind]){dirty.delete(k);updateStatus();return}
+  chains[k]=(chains[k]||Promise.resolve()).then(async()=>{
+    const obj=(kind==='plays'?S.plays:S.books)[id];
+    try{if(obj)await col[kind].doc(id).set(clone(obj));else await col[kind].doc(id).delete();dirty.delete(k)}
+    catch(e){dirty.delete(k);toast('Could not save to your account. Kept on this device.')}
+    updateStatus();
+  });
+}
+function savePlay(p){p.updated=Date.now();cacheLocal();queue('plays',p.id)}
+function saveBook(b){b.updated=Date.now();cacheLocal();queue('books',b.id)}
+function dropPlay(id){delete S.plays[id];Object.values(S.books).forEach(b=>{if(b.playIds.includes(id)){b.playIds=b.playIds.filter(x=>x!==id);saveBook(b)}});cacheLocal();queue('plays',id)}
+function dropBook(id){delete S.books[id];cacheLocal();queue('books',id)}
+function listen(kind){
+  const store=()=>kind==='plays'?S.plays:S.books;
+  col[kind].onSnapshot(snap=>{
+    const s=store(),defin=!snap.metadata.fromCache;
+    snap.docChanges().forEach(ch=>{
+      const id=ch.doc.id,k=kind+':'+id;if(dirty.has(k)||(kind==='plays'&&ui.view==='editor'&&cur&&cur.id===id))return;
+      if(ch.type==='removed')delete s[id];else s[id]={...ch.doc.data(),id};
+    });
+    if(defin&&!firstSeen[kind]){
+      firstSeen[kind]=true;seenN[kind]=snap.size;
+      if(snap.size>0){const ids=new Set(snap.docs.map(d=>d.id));Object.keys(s).forEach(id=>{if(!ids.has(id)&&!dirty.has(kind+':'+id)&&!(cur&&cur.id===id))delete s[id]})}
+    }
+    if(defin&&firstSeen.plays&&firstSeen.books){
+      dbReady=true;
+      let mig=false;try{mig=localStorage.getItem('pd_migrated')==='1'}catch(e){}
+      if(!mig&&seenN.plays===0&&seenN.books===0&&(Object.keys(S.plays).length||Object.keys(S.books).length)){
+        Object.keys(S.plays).forEach(id=>queue('plays',id));Object.keys(S.books).forEach(id=>queue('books',id));
+      }
+      try{localStorage.setItem('pd_migrated','1')}catch(e){}
+    }
+    cacheLocal();updateStatus();refreshView();
+  },()=>{dbFailed=true;updateStatus()});
+}
+async function connect(){
+  let db=null,user=null;
+  try{db=await window.claude?.use('db');user=await window.claude?.use('user')}catch(e){}
+  let id=null;try{id=user?await user.id():null}catch(e){}
+  if(!db||!id){dbFailed=true;updateStatus();return}
+  const base='data/users/'+id+'/lists/';
+  col.plays=db.collection(base+'plays');col.books=db.collection(base+'playbooks');
+  setTimeout(()=>{if(!dbReady){dbFailed=true;updateStatus()}},10000);
+  try{col.settings=db.collection(base+'settings');col.settings.onSnapshot(snap=>{snap.docChanges().forEach(ch=>{if(ch.doc.id==='team'&&ch.type!=='removed'){TEAM={...DEF_TEAM,...ch.doc.data()};teamCache();applyTeam();refreshView(true)}})},()=>{})}catch(e){}
+  listen('plays');listen('books');
+}
+async function save(name,data){
+  try{let d=null;try{d=await window.claude?.use('downloads')}catch(e){}
+    if(!d){const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('File ready');return}
+    await d.save({filename:name,data});toast('File ready')}
+  catch(e){if(e&&e.code==='declined'){toast('Download canceled');return}toast('Could not save the file.')}
+}
+
+/* ---------- helpers ---------- */
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);if(ms)toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function setView(v){stopAnim();ui.view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===(v==='editor'?'plays':v==='book'?'books':v)));refreshView(true)}
+function refreshView(force){
+  if(ui.view==='plays'){force||!$('#grid')?viewPlays():renderGrid()}
+  else if(ui.view==='books'){viewBooks()}
+  else if(ui.view==='book'){if(force||!$('#bk'))viewBook();else renderBook()}
+  else if(ui.view==='editor'&&force)viewEditor();
+}
+function allTags(){const t=new Set();Object.values(S.plays).forEach(p=>(p.tags||[]).forEach(x=>t.add(x)));return[...t].sort()}
+function sortedPlays(){return Object.values(S.plays).sort((a,b)=>(b.updated||0)-(a.updated||0))}
+const confirmBtn=(btn,fn)=>{if(btn.dataset.sure){fn();return}btn.dataset.sure='1';const o=btn.textContent;btn.textContent='Sure?';setTimeout(()=>{if(btn.isConnected){btn.textContent=o;delete btn.dataset.sure}},3000)};
+
+/* ---------- plays view ---------- */
+function viewPlays(){
+  $('#app').innerHTML=`<h1>Play library</h1><p class="sub">Draw plays, tag them, and drop them into playbooks.</p>
+  <div class="callout"><h2>Before you close Chalk Talk, save a backup</h2>
+  <p style="margin:0">Your plays are kept in this browser on this device. A backup file keeps them safe and lets you move them to another device.</p>
+  <ol><li><b>Closing out:</b> click <b>Backup</b>. A file named <i>chalk-talk-backup</i> downloads. Save it somewhere you can find it, like Google Drive or your Documents folder.</li>
+  <li><b>Starting again:</b> open Chalk Talk, click <b>Restore</b>, and pick that file. Your plays, playbooks, team name, colors and logo come back.</li></ol>
+  <p class="ln" id="bkNote"></p></div>
+  <div class="bar"><input type="search" id="q" placeholder="Search plays or tags" value="${esc(ui.q)}">
+  <button class="btn pri" data-a="new">+ Half-court play</button><button class="btn pri" data-a="newfull">+ Full-court play</button><button class="btn" data-a="starters">Add starter plays</button><button class="btn" data-a="backup">Backup</button>
+  <label class="btn">Restore<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+  <div class="chips" id="tags"></div><div id="grid"></div>`;
+  renderGrid();bkNote();
+}
+function renderGrid(){
+  const tags=allTags();$('#tags').innerHTML=tags.length?`<button class="tg ${ui.tag?'':'on'}" data-tag="">All</button>`+tags.map(t=>`<button class="tg ${ui.tag===t?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join(''):'';
+  const q=ui.q.trim().toLowerCase();
+  const list=sortedPlays().filter(p=>(!ui.tag||(p.tags||[]).includes(ui.tag))&&(!q||p.name.toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q))));
+  const g=$('#grid');
+  if(!Object.keys(S.plays).length){g.innerHTML=`<div class="empty"><b>No plays yet</b><p>Start with a blank court, or add the starter plays to see how it works.</p><button class="btn pri" data-a="new">+ Half-court play</button><button class="btn pri" data-a="newfull">+ Full-court play</button><button class="btn" data-a="starters">Add starter plays</button></div>`;return}
+  if(!list.length){g.innerHTML=`<div class="empty">No plays match that search.</div>`;return}
+  g.className='grid';
+  g.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}"><button class="thumb" data-a="open" aria-label="Open ${esc(p.name)}">${courtSVG(p,{id:'t'+p.id})}</button>
+  <div class="meta"><b>${esc(p.name)}</b><span>${timeline(p).steps.length} step${timeline(p).steps.length===1?'':'s'}${(p.tags||[]).length?' · '+esc(p.tags.join(', ')):''}</span></div>
+  <div class="row"><button class="btn sm" data-a="open">Open</button><button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm danger" data-a="del">Delete</button></div><div class="row" style="padding-top:0"><span class="small">Save as</span><button class="btn sm" data-x="pdf">PDF</button><button class="btn sm" data-x="png">Image</button><button class="btn sm" data-x="mp4">MP4</button></div></article>`).join('');
+}
+function openPlay(id){cur=S.plays[id];if(!cur)return;ui.curId=id;ui.sel=null;ui.tool='select';ui.mode='edit';ui.t=0;undoStack=[];setView('editor')}
+function newAndOpen(court){const p=newPlay('program','Untitled play',court||'half');S.plays[p.id]=p;savePlay(p);openPlay(p.id)}
+
+/* ---------- editor ---------- */
+const ICON={
+select:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',
+cut:'<svg viewBox="0 0 24 24"><path d="M4 19C9 19 9 7 19 6M19 6l-4-1M19 6l-1 4"/></svg>',
+dribble:'<svg viewBox="0 0 24 24"><path d="M3 15l3-6 3 6 3-6 3 6 3-6M18 9l3 0M21 9l-2-2M21 9l-2 2"/></svg>',
+pass:'<svg viewBox="0 0 24 24"><path d="M3 18L20 6" stroke-dasharray="3.5 3"/><path d="M20 6l-5 .5M20 6l-1.5 4.8"/></svg>',
+screen:'<svg viewBox="0 0 24 24"><path d="M4 20L14 10M9.5 5.5l9 9"/></svg>',
+ball:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16"/></svg>'};
+const TOOLS=[['select','Move'],['cut','Cut'],['dribble','Dribble'],['pass','Pass'],['screen','Screen'],['ball','Ball']];
+const HINTS={select:'Drag players to set their starting spots. Tap a line to select it, then drag its handles.',cut:'Drag from a player to where they cut.',dribble:'Drag from the ball handler to where they dribble.',pass:'Drag from the passer and let go on a teammate.',screen:'Drag from the screener to the spot where they set the screen.',ball:'Tap a player to give them the ball at the start.'};
+function viewEditor(){
+  const p=cur;
+  $('#app').innerHTML=`<div class="ed"><div class="edtop"><button class="btn" data-a="back">← Library</button><input type="text" id="pname" class="title" value="${esc(p.name)}" aria-label="Play name"><span style="flex:1"></span><span class="small">Download</span><button class="btn" data-x="pdf">PDF</button><button class="btn" data-x="png">Image</button><button class="btn" data-x="mp4">Video (MP4)</button><button class="btn" data-a="undo" id="undoBtn">Undo</button></div>
+  <div class="edmain"><div>
+    <div class="tools" id="tools">${TOOLS.map(([k,l])=>`<button class="btn tl ${ui.tool===k?'on':''}" data-tool="${k}">${ICON[k]||''}<span>${l}</span></button>`).join('')}</div>
+    <p class="hint" id="hint"></p>
+    <div class="courtWrap" id="courtWrap"></div>
+    <div class="anim"><button class="btn pri" id="playBtn">▶ Animate</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Animation position"><span class="small" id="stepLbl"></span>
+    <select id="speed" aria-label="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+    <label><input type="checkbox" id="loop"> Loop</label></div>
+  </div>
+  <aside class="side">
+    <div><h3>Court</h3><div class="seg" id="courtSeg"><button data-court="half">Half court</button><button data-court="full">Full court</button></div><button class="btn sm" data-a="flip" id="flipBtn" style="margin-top:8px">Flip to other end</button></div>
+    <div><h3>Formation</h3><select id="form">${Object.entries(FORM).map(([k,v])=>`<option value="${k}" ${p.formation===k?'selected':''}>${esc(v.label)}</option>`).join('')}</select>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="showDef" ${p.showDef?'checked':''}> Show defense</label></div>
+    <div><h3>Tags</h3><input type="text" id="ptags" placeholder="BLOB, zone, quick hitter" value="${esc((p.tags||[]).join(', '))}"></div>
+    <div><h3>Notes</h3><textarea id="pnotes" placeholder="Reads, coaching points, who to look for">${esc(p.notes||'')}</textarea></div>
+    <div><h3>Steps</h3><ol class="acts" id="acts"></ol><p class="small" id="actsEmpty"></p></div>
+  </aside></div></div>`;
+  $('#hint').textContent=HINTS[ui.tool];
+  renderCourt();renderActs();syncAnimUI();applyCourtUI();
+}
+function applyCourtUI(){const w=$('#courtWrap');if(!w||!cur)return;w.classList.toggle('full',isFull(cur));document.querySelectorAll('#courtSeg button').forEach(b=>b.classList.toggle('on',b.dataset.court===(isFull(cur)?'full':'half')));const f=$('#flipBtn');if(f)f.disabled=!isFull(cur)}
+function setCourt(c){if(!cur||(cur.court||'half')===c)return;pushUndo();if(c==='half'){const f=q=>{if(q&&q.y>465)q.y=465};for(const n in cur.off)f(cur.off[n]);for(const n in cur.def)f(cur.def[n]);cur.actions.forEach(a=>{if(a.t!=='pass')f(a);f(a.m)})}cur.court=c;changed();applyCourtUI()}
+function flipPlay(){if(!isFull(cur))return;pushUndo();const f=q=>{if(q)q.y=r1(940-q.y)};for(const n in cur.off)f(cur.off[n]);for(const n in cur.def)f(cur.def[n]);cur.actions.forEach(a=>{if(a.t!=='pass')f(a);f(a.m)});changed()}
+function nSteps(){return timeline(cur).steps.length}
+function renderCourt(extra){
+  const w=$('#courtWrap');if(!w)return;
+  if(ui.mode==='watch'){const tl=timeline(cur);w.innerHTML=courtSVG(cur,{anim:stateAt(cur,tl,ui.t),faint:true})}
+  else w.innerHTML=courtSVG(cur,{badges:true,sel:ui.sel,handles:true,extra});
+  const u=$('#undoBtn');if(u)u.disabled=!undoStack.length;
+}
+function renderActs(){
+  const ol=$('#acts');if(!ol)return;const tl=timeline(cur);const idx={};tl.steps.forEach((s,i)=>s.acts.forEach(o=>idx[o.a.id]=i+1));
+  ol.innerHTML=cur.actions.map((a,i)=>`<li class="act ${ui.sel===a.id?'sel':''}" data-i="${i}"><span class="sn">S${idx[a.id]}</span><span>${esc(describe(a))}</span>
+  <span class="ctl"><button data-b="up" title="Move up" aria-label="Move up">↑</button><button data-b="dn" title="Move down" aria-label="Move down">↓</button><button data-b="rm" title="Delete" aria-label="Delete">✕</button></span>
+  ${i>0?`<label class="sy"><input type="checkbox" data-b="sync" ${a.sync?'checked':''}> Happens with the step before it</label>`:''}
+  ${(a.m&&a.t!=='pass')?`<span class="sy"><button class="btn sm" data-b="straight">Straighten line</button></span>`:''}</li>`).join('');
+  $('#actsEmpty').textContent=cur.actions.length?'':'No actions yet. Pick Cut, Dribble, Pass or Screen and drag on the court.';
+}
+function pushUndo(){undoStack.push(JSON.stringify(cur));if(undoStack.length>50)undoStack.shift()}
+function changed(){savePlay(cur);renderCourt();renderActs()}
+function undo(){if(!undoStack.length)return;const prev=JSON.parse(undoStack.pop());Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,prev);cur.updated=Date.now();ui.sel=null;savePlay(cur);
+  $('#pname').value=cur.name;$('#form').value=cur.formation;$('#showDef').checked=cur.showDef;$('#ptags').value=(cur.tags||[]).join(', ');$('#pnotes').value=cur.notes||'';renderCourt();renderActs();syncAnimUI();applyCourtUI()}
+function toPt(e){const svg=$('#courtsvg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return isFull(cur)?{x:500-q.y,y:q.x}:{x:q.x,y:q.y}}
+function distSeg(p,a,b){const l2=(b.x-a.x)**2+(b.y-a.y)**2;let t=l2?((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/l2:0;t=clamp(t,0,1);return dist(p,{x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)})}
+function hitAction(pt,tl){
+  let best=null,bd=12;
+  tl.steps.forEach(s=>s.acts.forEach(o=>{const pts=sample(o.from,o.m,o.to,24);for(let i=1;i<pts.length;i++){const d=distSeg(pt,pts[i-1],pts[i]);if(d<bd){bd=d;best=o.a.id}}}));
+  return best;
+}
+function courtDown(e){
+  if(ui.mode==='watch'){stopAnim();ui.mode='edit';renderCourt();syncAnimUI();return}
+  const pt=toPt(e),tl=timeline(cur),w=$('#courtWrap');
+  const tool=ui.tool;
+  if(tool==='ball'){let best=null,bd=26;for(const n in tl.start){const d=dist(pt,tl.start[n]);if(d<bd){bd=d;best=n}}
+    if(best){pushUndo();cur.ball=+best;changed()}return}
+  if(tool==='select'){
+    if(ui.sel){const ac=tl.steps.flatMap(s=>s.acts).find(x=>x.a.id===ui.sel);
+      if(ac){if(dist(pt,ac.to)<14){pushUndo();drag={k:'end',id:ui.sel};w.setPointerCapture(e.pointerId);return}
+        if(ac.a.t!=='pass'&&dist(pt,ptOn(ac.from,ac.m,ac.to,.5))<14){pushUndo();drag={k:'mid',id:ui.sel};w.setPointerCapture(e.pointerId);return}}}
+    let best=null,bd=20;for(const n in tl.start){const d=dist(pt,tl.start[n]);if(d<bd){bd=d;best={w:'off',n}}}
+    if(cur.showDef)for(const n in cur.def){const d=dist(pt,cur.def[n]);if(d<bd){bd=d;best={w:'def',n}}}
+    if(best){pushUndo();drag={k:'move',...best};w.setPointerCapture(e.pointerId);return}
+    const hit=hitAction(pt,tl);ui.sel=hit;renderCourt();renderActs();return;
+  }
+  // drawing tools: nearest player's current spot
+  let best=null,bd=30;for(const n in tl.final){const d=Math.min(dist(pt,tl.final[n]),dist(pt,tl.start[n]));if(d<bd){bd=d;best=n}}
+  if(best){drag={k:'draw',p:+best,from:{...tl.final[best]},to:pt};w.setPointerCapture(e.pointerId);moveDraw()}
+  else{const hit=hitAction(pt,tl);if(hit){ui.sel=hit;renderCourt();renderActs()}}
+}
+function moveDraw(){
+  const d=drag,a=d.from,b=d.to;const pts=sample(a,null,b,2);
+  const dash=ui.tool==='pass'?' stroke-dasharray="8 6"':'';
+  renderCourt(`<g fill="none" stroke="${OR}" stroke-width="3" opacity=".85"><path d="${pathD(pts)}"${dash}/></g><circle cx="${r1(b.x)}" cy="${r1(b.y)}" r="5" fill="${OR}"/>`);
+}
+function courtMove(e){
+  if(!drag)return;const pt=toPt(e);
+  if(drag.k==='draw'){drag.to=pt;moveDraw();return}
+  if(drag.k==='move'){const q={x:r1(clamp(pt.x,-10,510)),y:r1(clamp(pt.y,-10,HGT(cur)+10))};
+    if(drag.w==='off')cur.off[drag.n]=q;else cur.def[drag.n]=q;renderCourt();return}
+  const a=cur.actions.find(x=>x.id===drag.id);if(!a)return;
+  if(drag.k==='end'){
+    if(a.t==='pass'){const tl=timeline(cur);let best=null,bd=40;for(const n in tl.final){if(+n===a.p)continue;const dd=dist(pt,tl.final[n]);if(dd<bd){bd=dd;best=+n}}if(best)a.to=best}
+    else{a.x=r1(clamp(pt.x,-10,510));a.y=r1(clamp(pt.y,-10,HGT(cur)+10))}
+  }else a.m={x:r1(pt.x),y:r1(pt.y)};
+  renderCourt();
+}
+function courtUp(e){
+  if(!drag)return;const d=drag;drag=null;
+  try{$('#courtWrap').releasePointerCapture(e.pointerId)}catch(err){}
+  if(d.k==='draw'){
+    const tl=timeline(cur),pt=d.to;
+    if(dist(pt,d.from)<14){renderCourt();return}
+    pushUndo();const first=!cur.actions.length;
+    const base={id:uid(),p:d.p,t:ui.tool,sync:false,m:null};
+    if(ui.tool==='pass'){let best=null,bd=34;for(const n in tl.final){if(+n===d.p)continue;const dd=dist(pt,tl.final[n]);if(dd<bd){bd=dd;best=+n}}
+      if(!best){undoStack.pop();toast('Let go on a teammate to pass to them.');renderCourt();return}
+      base.to=best}
+    else{base.x=r1(clamp(pt.x,-10,510));base.y=r1(clamp(pt.y,-10,HGT(cur)+10))}
+    cur.actions.push(base);ui.sel=base.id;changed();return;
+  }
+  changed();
+}
+
+/* animation */
+function syncAnimUI(){
+  const N=nSteps(),b=$('#playBtn'),s=$('#scrub');if(!b)return;
+  b.disabled=N===0;s.disabled=N===0;
+  b.textContent=ui.playing?'❚❚ Pause':'▶ Animate';
+  s.value=N?Math.round(clamp(ui.t/N,0,1)*1000):0;
+  $('#stepLbl').textContent=!N?'Add an action to animate':ui.mode==='watch'?`Step ${Math.min(N,Math.floor(Math.min(ui.t,N-0.0001))+1)} of ${N}`:`${N} step${N===1?'':'s'}`;
+}
+function startAnim(){
+  const N=nSteps();if(!N)return;if(ui.mode!=='watch'||ui.t>=N)ui.t=0;
+  ui.mode='watch';ui.playing=true;lastTs=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);syncAnimUI()
+}
+function stopAnim(){ui.playing=false;cancelAnimationFrame(raf);raf=0}
+function tick(ts){
+  if(!ui.playing){return}
+  if(!lastTs)lastTs=ts;const dt=Math.min(.1,(ts-lastTs)/1000);lastTs=ts;
+  const N=nSteps();ui.t+=dt*ui.speed/STEP_S;
+  if(ui.t>=N+.5){if(ui.loop){ui.t=0}else{ui.t=N;ui.playing=false}}
+  renderCourt();syncAnimUI();
+  if(ui.playing)raf=requestAnimationFrame(tick);
+}
+
+/* ---------- playbooks ---------- */
+function viewBooks(){
+  const list=Object.values(S.books).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#app').innerHTML=`<h1>Playbooks</h1><p class="sub">Pick plays from your library, put them in order, and print or save the book.</p>
+  <div class="bar"><button class="btn pri" data-a="newbook">+ New playbook</button></div>
+  ${list.length?`<div class="grid">${list.map(b=>{const first=b.playIds.map(id=>S.plays[id]).find(Boolean);return`<article class="card" data-id="${esc(b.id)}"><button class="thumb" data-a="openbook">${first?courtSVG(first,{id:'b'+b.id}):'<div style="aspect-ratio:548/518;display:grid;place-items:center;color:#8a867d">Empty</div>'}</button>
+  <div class="meta"><b>${esc(b.name)}</b><span>${b.playIds.filter(id=>S.plays[id]).length} plays</span></div>
+  <div class="row"><button class="btn sm" data-a="openbook">Open</button><button class="btn sm danger" data-a="delbook">Delete</button></div></article>`}).join('')}</div>`
+  :`<div class="empty"><b>No playbooks yet</b><p>A playbook is an ordered set of plays you can print for the bench or send to players.</p><button class="btn pri" data-a="newbook">+ New playbook</button></div>`}`;
+}
+function viewBook(){
+  const b=S.books[ui.bookId];if(!b){setView('books');return}
+  $('#app').innerHTML=`<div id="bk"><div class="edtop" style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><button class="btn" data-a="backbooks">← Playbooks</button><input type="text" id="bname" class="title" style="max-width:420px;font-size:18px;font-weight:700" value="${esc(b.name)}" aria-label="Playbook name"></div>
+  <div class="bar"><label class="small" for="per">Plays per page</label><select id="per" style="width:auto"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select>
+  <button class="btn pri" data-a="exportpdf">Download PDF</button><button class="btn" data-a="exportbook">Printable page (.html)</button><button class="btn" data-a="exportjson">Data (.json)</button></div>
+  <div class="bk"><section class="panel"><h3 style="margin:0 0 8px">In this playbook</h3><div id="inbook"></div></section>
+  <section class="panel"><h3 style="margin:0 0 8px">Add from your library</h3><input type="search" id="bq" placeholder="Search plays" value="${esc(ui.bq)}" style="margin-bottom:8px"><div id="lib"></div></section></div>
+  <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 6px">Playbook notes</h3><textarea id="bnotes" placeholder="Season, team, install order">${esc(b.notes||'')}</textarea></div></div>`;
+  $('#per').value=String(ui.per);renderBook();
+}
+function renderBook(){
+  const b=S.books[ui.bookId];if(!b)return;
+  const inb=b.playIds.map(id=>S.plays[id]).filter(Boolean);
+  $('#inbook').innerHTML=inb.length?inb.map((p,i)=>`<div class="li" data-id="${esc(p.id)}"><div class="th">${courtSVG(p,{id:'i'+p.id})}</div><div><div class="nm">${i+1}. ${esc(p.name)}</div><div class="small">${esc((p.tags||[]).join(', '))}</div></div>
+  <div class="ctl"><button class="btn sm" data-a="bup" aria-label="Move up">↑</button><button class="btn sm" data-a="bdn" aria-label="Move down">↓</button><button class="btn sm" data-a="bopen">Open</button><button class="btn sm danger" data-a="brm">Remove</button></div></div>`).join(''):'<p class="small">Nothing here yet. Add plays from the right.</p>';
+  const q=ui.bq.trim().toLowerCase();
+  const lib=sortedPlays().filter(p=>!b.playIds.includes(p.id)&&(!q||p.name.toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q))));
+  $('#lib').innerHTML=lib.length?lib.map(p=>`<div class="li" data-id="${esc(p.id)}"><div class="th">${courtSVG(p,{id:'l'+p.id})}</div><div><div class="nm">${esc(p.name)}</div><div class="small">${esc((p.tags||[]).join(', '))}</div></div><div class="ctl"><button class="btn sm pri" data-a="badd">Add</button></div></div>`).join(''):`<p class="small">${Object.keys(S.plays).length?'Every play is already in this book.':'Your library is empty. Draw a play first.'}</p>`;
+}
+function exportBookHTML(b,per){
+  const plays=b.playIds.map(id=>S.plays[id]).filter(Boolean);
+  const cols=per<=2?1:2,rows=per===1?1:per===2?2:per===4?2:3;
+  const cell=p=>{const steps=stepText(p);return`<section class="play"><h2>${esc(p.name)}</h2>${(p.tags||[]).length?`<div class="tg">${esc(p.tags.join(' · '))}</div>`:''}${courtSVG(p,{badges:true,export:true,id:'x'+p.id})}${steps.length?`<ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${p.notes?`<p class="nt">${esc(p.notes)}</p>`:''}</section>`};
+  let pages='';for(let i=0;i<plays.length;i+=per)pages+=`<div class="page">${plays.slice(i,i+per).map(cell).join('')}</div>`;
+  const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  return`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(b.name)}</title><style>
+@page{size:letter portrait;margin:.45in}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;background:#fff}
+.cover{height:9.9in;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always}.cover h1{font-size:44px;margin:0 0 8px}.cover p{color:#555;margin:4px 0}
+.page{display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);gap:.2in;height:9.9in;page-break-after:always}
+.play{border:1px solid #ccc;border-radius:8px;padding:8px 10px;overflow:hidden;min-height:0}.play h2{font-size:${per>=4?13:17}px;margin:0 0 2px}.tg{font-size:11px;color:#777;margin-bottom:4px}
+.play svg{max-height:${per===1?'6.2in':per===2?'3.4in':per===4?'2.9in':'1.9in'};margin:0 auto}
+ol{margin:6px 0 0;padding-left:18px;font-size:${per>=4?10.5:13}px}.nt{font-size:${per>=4?10.5:13}px;color:#333;margin:4px 0 0}
+.noprint{position:fixed;top:10px;right:10px;padding:10px 16px;font:600 14px system-ui;background:#d9480f;color:#fff;border:0;border-radius:8px;cursor:pointer}
+@media print{.noprint{display:none}}
+</style></head><body><button class="noprint" onclick="window.print()">Print or save as PDF</button>
+<div class="cover"><h1>${esc(b.name)}</h1><p>${plays.length} play${plays.length===1?'':'s'}</p><p>${esc(date)}</p>${b.notes?`<p style="max-width:5in">${esc(b.notes)}</p>`:''}</div>${pages}</body></html>`;
+}
+
+/* ---------- exports ---------- */
+const SRC={pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',mux:'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js'};
+const loaded={};let busy=false;
+function loadScript(k){return loaded[k]||(loaded[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=SRC[k];s.onload=res;s.onerror=()=>{delete loaded[k];rej(new Error('load '+k))};document.head.appendChild(s)}))}
+const fname=s=>(String(s||'play').replace(/[^\w \-]/g,'').trim()||'play');
+const lat=s=>String(s||'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'');
+function svgImg(svg){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('image'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function diagramCanvas(p,w){
+  const d=courtDims(p),h=Math.round(w*d.h/d.w);
+  const img=await svgImg(courtSVG(p,{badges:true,size:{w,h},id:'rx'}));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return c;
+}
+async function runTask(fn){
+  if(busy){toast('Still working on the last file.');return}
+  busy=true;
+  try{toast('Working…',0);await fn()}
+  catch(e){console.error(e);toast(e&&/^load/.test(e.message||'')?'Could not load a tool this needs. Check your connection and try again.':'That export did not work. Please try again.')}
+  finally{busy=false}
+}
+async function exportPNG(p){
+  const w=1600,c0=await diagramCanvas(p,w),head=116;
+  const c=document.createElement('canvas');c.width=w;c.height=c0.height+head;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#14305f';x.font='800 50px system-ui,Helvetica,Arial,sans-serif';x.fillText(p.name,40,66);
+  x.fillStyle='#6b6862';x.font='500 26px system-ui,Helvetica,Arial,sans-serif';x.fillText((p.tags||[]).join('  |  '),40,102);
+  x.drawImage(c0,0,head);
+  await save(fname(p.name)+'.png',await toBlob(c,'image/png'));
+}
+function drawCell(doc,p,img,x,y,w,h,per){
+  const big=per===1,mid=per===2,ts=big?20:mid?15:11.5,fs=big?11:mid?9.5:7.5,lh=fs*1.28,pad=8;
+  doc.setDrawColor(205);doc.setLineWidth(.7);doc.roundedRect(x,y,w,h,6,6);
+  let cy=y+pad+ts*.85;
+  doc.setFont('helvetica','bold');doc.setFontSize(ts);doc.setTextColor(20,48,95);
+  doc.text(doc.splitTextToSize(lat(p.name),w-2*pad)[0],x+pad,cy);
+  if((p.tags||[]).length){cy+=fs+3;doc.setFont('helvetica','normal');doc.setFontSize(fs);doc.setTextColor(120);doc.text(lat(p.tags.join(' | ')),x+pad,cy)}
+  const top=cy+6;
+  doc.setFont('helvetica','normal');doc.setFontSize(fs);
+  let lines=[];
+  stepText(p).forEach((s,i)=>doc.splitTextToSize((i+1)+'. '+lat(s),w-2*pad).forEach((l,k)=>lines.push(k?'    '+l:l)));
+  if(p.notes){lines.push('');doc.splitTextToSize('Notes: '+lat(p.notes),w-2*pad).forEach(l=>lines.push(l))}
+  const maxLines=Math.max(2,Math.floor(h*(big?.3:.34)/lh));
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/\s*$/,'')+' ...'}
+  const th=lines.length*lh,d=courtDims(p),ar=d.w/d.h,availH=h-(top-y)-th-pad*2-4,availW=w-2*pad;
+  const iw=Math.min(availW,availH*ar),ih=iw/ar;
+  doc.addImage(img,'JPEG',x+(w-iw)/2,top,iw,ih);
+  doc.setTextColor(40);let ty=top+ih+pad+fs;
+  lines.forEach(l=>{doc.text(l,x+pad,ty);ty+=lh});
+}
+async function exportPDF(plays,{title,notes,per=1,cover=false,single=false}){
+  await loadScript('pdf');
+  const J=window.jspdf.jsPDF,land=single&&isFull(plays[0]);
+  const doc=new J({unit:'pt',format:'letter',orientation:land?'landscape':'portrait'});
+  const PW=land?792:612,PH=land?612:792,M=36,GAP=14;
+  const [cols,rows]=({1:[1,1],2:[1,2],4:[2,2],6:[2,3]})[per]||[1,1];
+  if(cover){
+    doc.setFont('helvetica','bold');doc.setFontSize(36);doc.setTextColor(20,48,95);
+    doc.text(doc.splitTextToSize(lat(title),PW-120),PW/2,280,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(14);doc.setTextColor(110);
+    doc.text(plays.length+' play'+(plays.length===1?'':'s'),PW/2,350,{align:'center'});
+    doc.text(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}),PW/2,372,{align:'center'});
+    if(notes){doc.setFontSize(12);doc.text(doc.splitTextToSize(lat(notes),PW-160),PW/2,410,{align:'center'})}
+    doc.addPage();
+  }
+  const cw=(PW-2*M-(cols-1)*GAP)/cols,ch=(PH-2*M-(rows-1)*GAP)/rows;
+  for(let i=0;i<plays.length;i++){
+    toast('Building PDF… '+(i+1)+' of '+plays.length,0);
+    const slot=i%per;if(i>0&&slot===0)doc.addPage();
+    const x=M+(slot%cols)*(cw+GAP),y=M+Math.floor(slot/cols)*(ch+GAP);
+    const c=await diagramCanvas(plays[i],1200);
+    drawCell(doc,plays[i],c.toDataURL('image/jpeg',.88),x,y,cw,ch,per);
+    await new Promise(r=>setTimeout(r));
+  }
+  await save(fname(title)+'.pdf',doc.output('blob'));
+}
+async function exportMP4(p){
+  const tl=timeline(p),N=tl.steps.length;
+  if(!N){toast('Add an action first, then save the video.');return}
+  if(!window.VideoEncoder||!window.VideoFrame){toast('This browser cannot make MP4 video. Try Chrome, or Safari 16.4 or newer.');return}
+  const d=courtDims(p),W=isFull(p)?1280:1080,H=Math.round(W*d.h/d.w/2)*2;
+  let cfg=null;
+  for(const codec of['avc1.640028','avc1.4d0028','avc1.42E01F']){
+    const c={codec,width:W,height:H,bitrate:5e6,framerate:30};
+    try{const s=await VideoEncoder.isConfigSupported(c);if(s&&s.supported){cfg=c;break}}catch(e){}
+  }
+  if(!cfg){toast('This browser cannot make MP4 video. Try Chrome, or Safari 16.4 or newer.');return}
+  await loadScript('mux');
+  const target=new Mp4Muxer.ArrayBufferTarget();
+  const muxer=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+  let err=null;const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{err=e}});
+  enc.configure(cfg);
+  const baseImg=await svgImg(courtSVG(p,{only:'base',faint:true,size:{w:W,h:H},id:'vb'}));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  const FPS=30,hold0=.6,hold1=1,frames=Math.round((hold0+N*STEP_S+hold1)*FPS);
+  for(let i=0;i<frames;i++){
+    if(err)throw err;
+    const t=clamp((i/FPS-hold0)/STEP_S,0,N);
+    const dyn=await svgImg(courtSVG(p,{only:'dyn',anim:stateAt(p,tl,t),size:{w:W,h:H},id:'vd'}));
+    cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(baseImg,0,0,W,H);cx.drawImage(dyn,0,0,W,H);
+    const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
+    enc.encode(f,{keyFrame:i%FPS===0});f.close();
+    while(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
+    if(i%6===0){toast('Making video… '+Math.round(i/frames*100)+'%',0);await new Promise(r=>setTimeout(r))}
+  }
+  await enc.flush();muxer.finalize();enc.close();
+  await save(fname(p.name)+'.mp4',new Blob([target.buffer],{type:'video/mp4'}));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('nav button');if(nav){setView(nav.dataset.view);return}
+  const cs=e.target.closest('[data-court]');if(cs&&cur){setCourt(cs.dataset.court);return}
+  const xb=e.target.closest('[data-x]');
+  if(xb){const card=xb.closest('[data-id]');const p=card?S.plays[card.dataset.id]:cur;if(!p)return;const k=xb.dataset.x;
+    runTask(()=>k==='png'?exportPNG(p):k==='pdf'?exportPDF([p],{title:p.name,per:1,single:true}):exportMP4(p));return}
+  const tg=e.target.closest('[data-tag]');if(tg&&ui.view==='plays'){ui.tag=tg.dataset.tag;renderGrid();return}
+  const tool=e.target.closest('[data-tool]');if(tool){ui.tool=tool.dataset.tool;document.querySelectorAll('#tools .btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===ui.tool));$('#hint').textContent=HINTS[ui.tool];return}
+  if(e.target.id==='playBtn'){if(ui.playing){stopAnim();syncAnimUI()}else startAnim();return}
+  const li=e.target.closest('.act');
+  if(li&&cur&&ui.view==='editor'){
+    const i=+li.dataset.i,a=cur.actions[i],b=e.target.closest('[data-b]');
+    if(!b||b.tagName==='LABEL'){ui.sel=a.id;renderCourt();renderActs();return}
+    const k=b.dataset.b;
+    if(k==='sync')return;
+    pushUndo();
+    if(k==='rm'){cur.actions.splice(i,1);if(ui.sel===a.id)ui.sel=null}
+    else if(k==='up'&&i>0){[cur.actions[i-1],cur.actions[i]]=[cur.actions[i],cur.actions[i-1]];cur.actions[0].sync=false}
+    else if(k==='dn'&&i<cur.actions.length-1){[cur.actions[i+1],cur.actions[i]]=[cur.actions[i],cur.actions[i+1]];cur.actions[0].sync=false}
+    else if(k==='straight')a.m=null;
+    changed();syncAnimUI();return;
+  }
+  const btn=e.target.closest('[data-a]');if(!btn)return;
+  const act=btn.dataset.a,card=btn.closest('[data-id]'),id=card?.dataset.id;
+  switch(act){
+    case 'new':newAndOpen('half');break;
+    case 'newfull':newAndOpen('full');break;
+    case 'flip':flipPlay();break;
+    case 'exportpdf':{const b=S.books[ui.bookId];const pl=b.playIds.map(x=>S.plays[x]).filter(Boolean);if(!pl.length){toast('Add a play first.');break}runTask(()=>exportPDF(pl,{title:b.name,notes:b.notes,per:ui.per,cover:true}));break}
+    case 'samples':{const a=samples();a.forEach(p=>{S.plays[p.id]=p;savePlay(p)});renderGrid();toast('Added 2 sample plays');break}
+    case 'starters':{const a=starters();if(!a.length){toast('You already have the starter plays.');break}a.forEach(p=>{S.plays[p.id]=p;savePlay(p)});renderGrid();toast('Added '+a.length+' starter play'+(a.length===1?'':'s'));break}
+    case 'open':openPlay(id);break;
+    case 'dup':{const p=clone(S.plays[id]);p.id=uid();p.name+=' (copy)';p.actions.forEach(a=>a.id=uid());p.created=Date.now();S.plays[p.id]=p;savePlay(p);renderGrid();toast('Duplicated');break}
+    case 'del':confirmBtn(btn,()=>{dropPlay(id);renderGrid()});break;
+    case 'back':stopAnim();setView('plays');break;
+    case 'undo':undo();break;
+    case 'backup':{const dt=new Date(),ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');save('chalk-talk-backup-'+ds+'.json',JSON.stringify({app:'play-designer',v:2,team:TEAM,plays:S.plays,books:S.books},null,1));try{localStorage.setItem('pd_lastbackup',String(Date.now()));localStorage.setItem('pd_changed','0')}catch(e){}bkNote();updateStatus();break}
+    case 'newbook':{const b={id:uid(),name:'New playbook',notes:'',playIds:[],created:Date.now(),updated:Date.now()};S.books[b.id]=b;saveBook(b);ui.bookId=b.id;setView('book');break}
+    case 'openbook':ui.bookId=id;setView('book');break;
+    case 'delbook':confirmBtn(btn,()=>{dropBook(id);viewBooks()});break;
+    case 'backbooks':setView('books');break;
+    case 'badd':{const b=S.books[ui.bookId];b.playIds.push(id);saveBook(b);renderBook();break}
+    case 'brm':{const b=S.books[ui.bookId];b.playIds=b.playIds.filter(x=>x!==id);saveBook(b);renderBook();break}
+    case 'bup':case 'bdn':{const b=S.books[ui.bookId],i=b.playIds.indexOf(id),j=act==='bup'?i-1:i+1;if(i>-1&&j>=0&&j<b.playIds.length){[b.playIds[i],b.playIds[j]]=[b.playIds[j],b.playIds[i]];saveBook(b);renderBook()}break}
+    case 'bopen':openPlay(id);break;
+    case 'exportbook':{const b=S.books[ui.bookId];if(!b.playIds.some(x=>S.plays[x])){toast('Add a play first.');break}save((b.name.replace(/[^\w \-]/g,'').trim()||'playbook')+'.html',exportBookHTML(b,ui.per));break}
+    case 'exportjson':{const b=S.books[ui.bookId];const pl={};b.playIds.forEach(x=>{if(S.plays[x])pl[x]=S.plays[x]});save((b.name.replace(/[^\w \-]/g,'').trim()||'playbook')+'.json',JSON.stringify({app:'play-designer',v:1,plays:pl,books:{[b.id]:b}},null,1));break}
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){ui.q=t.value;renderGrid()}
+  else if(t.id==='bq'){ui.bq=t.value;renderBook()}
+  else if(t.id==='pname'&&cur){cur.name=t.value;savePlay(cur)}
+  else if(t.id==='ptags'&&cur){cur.tags=t.value.split(',').map(s=>s.trim()).filter(Boolean);savePlay(cur)}
+  else if(t.id==='pnotes'&&cur){cur.notes=t.value;savePlay(cur)}
+  else if(t.id==='bname'){const b=S.books[ui.bookId];if(b){b.name=t.value;saveBook(b)}}
+  else if(t.id==='bnotes'){const b=S.books[ui.bookId];if(b){b.notes=t.value;saveBook(b)}}
+  else if(t.id==='scrub'&&cur){const N=nSteps();stopAnim();ui.mode='watch';ui.t=t.value/1000*N;renderCourt();syncAnimUI()}
+  else if(t.dataset&&t.dataset.b==='sync'&&cur){const li=t.closest('.act'),a=cur.actions[+li.dataset.i];pushUndo();a.sync=t.checked;changed();syncAnimUI()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='form'&&cur){pushUndo();cur.formation=t.value;cur.off=offFrom(t.value);cur.def=defFrom(cur.off);changed()}
+  else if(t.id==='showDef'&&cur){pushUndo();cur.showDef=t.checked;changed()}
+  else if(t.id==='speed')ui.speed=+t.value;
+  else if(t.id==='loop')ui.loop=t.checked;
+  else if(t.id==='per'){ui.per=+t.value}
+  else if(t.id==='imp'){const f=t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{
+    const d=JSON.parse(rd.result);if(d.app!=='play-designer')throw 0;let n=0;
+    Object.values(d.plays||{}).forEach(p=>{if(p&&p.id&&p.off){S.plays[p.id]=p;savePlay(p);n++}});
+    Object.values(d.books||{}).forEach(b=>{if(b&&b.id&&Array.isArray(b.playIds)){S.books[b.id]=b;saveBook(b)}});
+    if(d.team&&typeof d.team==='object'){TEAM={...DEF_TEAM,...d.team};saveTeam()}
+    try{localStorage.setItem('pd_changed','0')}catch(e){}
+    renderGrid();bkNote();updateStatus();toast('Restored '+n+' play'+(n===1?'':'s'))}catch(err){toast('That file is not a Chalk Talk backup.')}};rd.readAsText(f);t.value=''}
+});
+const wrapEvents=()=>{const w=$('#courtWrap');if(!w||w.dataset.bound)return;w.dataset.bound='1';w.addEventListener('pointerdown',courtDown);w.addEventListener('pointermove',courtMove);w.addEventListener('pointerup',courtUp);w.addEventListener('pointercancel',courtUp)};
+new MutationObserver(wrapEvents).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{
+  if(ui.view!=='editor'||!cur)return;const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo();return}
+  if((e.key==='Delete'||e.key==='Backspace')&&ui.sel){e.preventDefault();const i=cur.actions.findIndex(a=>a.id===ui.sel);if(i>-1){pushUndo();cur.actions.splice(i,1);ui.sel=null;changed();syncAnimUI()}}
+});
+
+/* ---------- team settings ---------- */
+function openTeam(){
+  if($('.ov'))return;
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-label="Team settings"><h2>Team settings</h2>
+  <div><label class="f" for="tn">Team name on the baseline</label><input type="text" id="tn" maxlength="28">
+  <div class="cr"><input type="color" id="tc1"><span>Border and court lines</span></div>
+  <div class="cr"><input type="color" id="tc3"><span>Baseline lettering</span></div>
+  <div class="cr"><input type="color" id="tc2"><span>Player circles</span></div>
+  <label class="f">Logo at center court</label>
+  <div class="lg"><img id="tlp" alt=""><label class="btn sm">Upload logo<input type="file" id="tlf" accept="image/*" hidden></label><button class="btn sm" id="tlx">No logo</button></div>
+  <p class="small" style="color:var(--muted);font-size:12px;margin:6px 0 0">A PNG with a clear background works best. It is saved with your team settings.</p></div>
+  <div><div class="pv" id="tpv"></div></div>
+  <div class="acts"><button class="btn danger" id="trs">Reset to Firebirds</button><button class="btn pri" id="tdn">Done</button></div></div>`;
+  document.body.appendChild(ov);
+  const sync=()=>{$('#tn',ov).value=TEAM.name;$('#tc1',ov).value=TEAM.main;$('#tc2',ov).value=TEAM.player;$('#tc3',ov).value=TEAM.text;
+    const lp=$('#tlp',ov);lp.src=TEAM.logo===''?'':(TEAM.logo||LOGO);lp.style.visibility=TEAM.logo===''?'hidden':'visible';
+    $('#tpv',ov).innerHTML=courtSVG(newPlay('program','p','half'),{id:'tpvsvg'})};
+  const upd=()=>{saveTeam();sync()};
+  sync();
+  $('#tn',ov).addEventListener('input',e=>{TEAM.name=e.target.value;saveTeam();$('#tpv',ov).innerHTML=courtSVG(newPlay('program','p','half'),{id:'tpvsvg'})});
+  $('#tc1',ov).addEventListener('input',e=>{TEAM.main=e.target.value;saveTeam();$('#tpv',ov).innerHTML=courtSVG(newPlay('program','p','half'),{id:'tpvsvg'})});
+  $('#tc2',ov).addEventListener('input',e=>{TEAM.player=e.target.value;saveTeam();$('#tpv',ov).innerHTML=courtSVG(newPlay('program','p','half'),{id:'tpvsvg'})});
+  $('#tc3',ov).addEventListener('input',e=>{TEAM.text=e.target.value;saveTeam();$('#tpv',ov).innerHTML=courtSVG(newPlay('program','p','half'),{id:'tpvsvg'})});
+  $('#tlx',ov).addEventListener('click',()=>{TEAM.logo='';upd()});
+  $('#trs',ov).addEventListener('click',()=>{TEAM={...DEF_TEAM};upd()});
+  $('#tlf',ov).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+    const url=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{const m=420,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);TEAM.logo=c.toDataURL('image/png');URL.revokeObjectURL(url);upd()};
+    im.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read that image.')};im.src=url});
+  const close=()=>{ov.remove();refreshView(true)};
+  $('#tdn',ov).addEventListener('click',close);
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+  document.addEventListener('keydown',function k(e){if(e.key==='Escape'){document.removeEventListener('keydown',k);if($('.ov'))close()}});
+}
+$('#teamBtn').addEventListener('click',openTeam);
+
+/* ---------- boot ---------- */
+loadTeam();loadLocal();viewPlays();updateStatus();connect();
+window.claude?.hot?.snapshot?.(()=>({v:ui.view,c:ui.curId,b:ui.bookId}));
+window.claude?.hot?.ready?.(d=>{if(d&&d.v==='editor'&&S.plays[d.c]){openPlay(d.c)}else if(d&&d.v==='book'&&S.books[d.b]){ui.bookId=d.b;setView('book')}else if(d&&d.v==='books')setView('books')});
+})();
+</script>
+</body>
+</html>
